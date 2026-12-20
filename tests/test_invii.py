@@ -8,7 +8,7 @@ import sqlite3
 import time
 import xml.etree.ElementTree as ET
 
-MITTENTE="studio@andreadesign.it"
+MITTENTE="info@andreadesign.it"
 MAIL=dict(a="prova@example.org",oggetto="Prova locale",corpo="Gentile cliente,\nnessun invio reale.")
 FATTURA=dict(nome="Ada",cognome="Demo",iva="12345678903",indirizzo="Via Finta 1",cap="00100",comune="Roma",provincia="RM",
     cliente="Esempio & Prova",piva="11111111115",sede="Via Test 3",capCliente="20100",comuneCliente="Milano",provinciaCliente="MI",
@@ -18,9 +18,12 @@ FATTURA=dict(nome="Ada",cognome="Demo",iva="12345678903",indirizzo="Via Finta 1"
 class Collegamento(TestCase):
     def test_richiesta_senza_invio(self):
         import server
+        from jarvis_vi import regole
         from unittest.mock import Mock
         with TemporaryDirectory() as t, patch.multiple(server,PERSONALE=True,MARK_V=Mock(),env={
-            "JARVIS_CRM_IMAP":MITTENTE,"JARVIS_MARK_III_CRONOLOGIA":str(Path(t)/"stato.db")}):
+            "JARVIS_CRM_IMAP":MITTENTE,"JARVIS_MARK_III_CRONOLOGIA":str(Path(t)/"stato.db")}), \
+                patch.object(regole,"FILE",Path(t)/"REGOLE-JARVIS.md"):
+            Path(regole.FILE).write_text("")
             for q in ("Invia la mail al cliente","Invia la fattura allo SDI"):
                 r,e=server.risposta_pannello(q,{"locale":True})
                 self.assertIn("invii",e["dati_pannello"])
@@ -33,10 +36,12 @@ class Invii(TestCase):
         self.db=self.base/"stato.db"
         self.env={"JARVIS_CRM_IMAP":MITTENTE,"JARVIS_CRM_GMAIL":"altro@gmail.com",
                   "JARVIS_MARK_III_CRONOLOGIA":str(self.db),"JARVIS_VAULT_LETTURA":str(self.base)}
-        from jarvis_vi import invii
+        from jarvis_vi import invii, regole
         self.i=invii
         self.invia=self.enterContext(patch.object(invii,"trasmetti",return_value="accettata"))
         self.enterContext(patch.object(invii,"disponibile",return_value=True))
+        (self.base/"REGOLE-JARVIS.md").write_text("")
+        self.enterContext(patch.object(regole,"FILE",self.base/"REGOLE-JARVIS.md"))
         (self.base/"sources").mkdir()
         (self.base/"sources/06 - Dati fiscali e amministrativi.md").write_text("Partita IVA: "+FATTURA["iva"])
         self.ufficio=invii.Sportello(self.env)
@@ -182,6 +187,13 @@ class Invii(TestCase):
                         self.operazione("esporta",id=p["id"])
         with self.assertRaises(ValueError):
             x.controlla(b"<Errato/>")
+
+    def test_anteprima_senza_validatore_ma_esportazione_bloccata(self):
+        with patch.object(self.i.fattura_xml.subprocess,"run",side_effect=OSError):
+            p=self.operazione("fattura",**FATTURA)
+            self.assertIn(p["schema"],("1.2.3","1.2.4"))
+            with self.assertRaisesRegex(ValueError,"Validatore XML non disponibile"):
+                self.operazione("esporta",id=p["id"])
 
     def test_scambio_canali(self):
         p=self.operazione("fattura",**FATTURA)

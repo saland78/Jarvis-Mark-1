@@ -40,8 +40,12 @@ def valida_iva(s):
 def oggi():
     return datetime.now(ZoneInfo("Europe/Rome")).date()
 
+def schema_attuale():
+    return "124" if oggi()>=SCADENZA else "123"
+
+
 def controlla(xml):
-    versione="124" if oggi()>=SCADENZA else "123"
+    versione=schema_attuale()
     schema=SCHEMI/("ordinaria"+versione+".xsd")
     try:
         esito=subprocess.run(["/usr/bin/xmllint","--nonet","--noout","--schema",str(schema),"-"],
@@ -55,7 +59,7 @@ def controlla(xml):
         raise ValueError("Verifica dello schema XML non superata."+campo)
     return "1.2."+versione[-1]
 
-def crea(d):
+def crea(d, *, verifica=True):
     if set(d)!=CAMPI or any(not v for k,v in d.items() if k not in ("pec","bozza")):
         raise ValueError("Completi i campi della fattura e verifichi il trattamento fiscale.")
     if not all(valida_iva(d[k]) for k in ("iva","piva")) or d["iva"]==d["piva"]:
@@ -141,5 +145,6 @@ def crea(d):
         nodo(riepilogo,k,v)
     ET.indent(root)
     raw=ET.tostring(root,encoding="utf-8",xml_declaration=True)
+    schema=controlla(raw) if verifica else "1.2."+schema_attuale()[-1]
     return dict(xml=raw.decode(),nome=f"IT{d['iva']}_{d['progressivo']}.xml",
-                totale=f"{totale:.2f}",schema=controlla(raw))
+                totale=f"{totale:.2f}",schema=schema)

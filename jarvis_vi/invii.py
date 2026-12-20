@@ -204,11 +204,11 @@ class Sportello:
                 messaggio+=" Non ho potuto verificare la copia in Posta inviata."
         return dict(stato="bloccata" if stato in _BLOCCHI else stato,messaggio=messaggio)
 
-    def _documento(self,d):
+    def _documento(self,d, *, verifica=True):
         titolare=fattura_xml.venditore(self.env).get("iva")
         if not titolare or titolare!=d.get("iva"):
             raise ValueError("Partita IVA emittente assente o diversa dal Second Brain. Verifichi la scheda fiscale.")
-        xml=fattura_xml.crea(d)
+        xml=fattura_xml.crea(d,verifica=verifica)
         if d["bozza"]:
             precedente=leggi_bozza(self.db,d["bozza"])
             if "capCliente" not in precedente:
@@ -246,7 +246,7 @@ class Sportello:
             return dict(id=self._ricorda("mail",dati),dati=dati,
                         domanda=f"Ho preparato la mail per {dati['a']} con oggetto «{dati['oggetto']}». Confermi l’invio?")
         if azione=="fattura":
-            doc=self._documento(d)
+            doc=self._documento(d,verifica=False)
             return dict(id=self._ricorda("fattura",dict(dati=d,sha=_impronta(doc))),dati=d,
                         schema=doc["schema"],totale=doc["totale"],
                         domanda=f"Fattura per {d['cliente']} di {doc['totale'].replace('.',',')} euro. Confermi il download per il portale? Nessun invio allo SdI.")

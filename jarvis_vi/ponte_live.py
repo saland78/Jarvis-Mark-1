@@ -345,6 +345,9 @@ def turno(env,db,p,t,*,mac=False,vocale=False,citazione=None,ora=None,inoltrato=
             ar.mem.pop('lettura_attiva',None)
             d=nlu.risolvi(t,ar,regole.piano().riservata) if not m else nlu.Decisione('attachment',ar.active,'assign',1,False)
             if audit is not None:audit.append(d)
+            if mac and not ar.righe and d.intent in ('send_mail','blocked') and re.match(
+                    r'(?i)^(?:invia|manda|inoltra|spedisci|trasmetti|emetti|pubblica)\b',t):
+                return None
             ar.mem.update(intent=d.intent,confidence=d.confidence)
             if d.pending_action:ar.mem['pending_action']=d.pending_action
             ar.mem['source']='mac' if mac else 'whatsapp'
