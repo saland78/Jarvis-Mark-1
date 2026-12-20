@@ -31,7 +31,10 @@ jobs:
           mkdir -p "$HOME"
           python -m pytest -q \
             tests/test_voce_live.py \
+            tests/test_voce_risposta.py \
             tests/test_voce_scelta_sicurezza.py \
+            tests/test_coerenza_voce.py \
+            tests/test_voce_meteo.py \
             tests/test_filo_documenti.py \
             tests/test_sviluppo_clienti_sicurezza.py \
             tests/test_continuita_commerciale.py \

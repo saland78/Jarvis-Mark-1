@@ -16,6 +16,24 @@ class VoceSceltaSicurezza(unittest.TestCase):
                 voce.prepara_testo("Hello, this is a test.", integrale=True)
             self.assertEqual(voce.lettura_mac("Hello, this is a test."), voce._AVVISO_SCHERMO)
 
+    def test_fixture_rifiuta_testo_inglese_e_nomi_fittizi(self):
+        for testo in (
+            "Hello, this is a test.",
+            "Il preventivo di TechWorks è di 740 euro.",
+            "Il preventivo è di 600 euro. Non include ExampleCorp.",
+        ):
+            with self.subTest(testo=testo), self.assertRaises(voce.TestoNonPronunciabile):
+                voce.prepara_testo(testo, integrale=True)
+
+    def test_fixture_non_legge_indirizzi_o_collegamenti(self):
+        risultato = voce.prepara_testo(
+            "Il contatto è prova_privata@example.test. Apri https://example.test/privato123.",
+            integrale=True,
+        )
+        self.assertNotIn("prova_privata", risultato)
+        self.assertNotIn("example.test", risultato)
+        self.assertNotIn("privato123", risultato)
+
 
 if __name__ == "__main__":
     unittest.main()
