@@ -287,6 +287,27 @@ class Operativa(unittest.TestCase):
         self.assertIn("Self/profilo.md", risposta)
         self.web.assert_not_called()
 
+    def test_servizi_senza_listino_usa_sezione_offerta_del_profilo(self):
+        self.scrivi(
+            "Self/profilo.md",
+            "## Posizionamento\nRifiuta di promettere: primo posto garantito su Google.\n\n"
+            "## L'offerta\n"
+            "| [[prodotto-siti-web]] | € 1.500 | 4 |\n"
+            "| [[prodotto-gestionali]] | a preventivo | 0 |\n",
+        )
+        risposta = self.chiedi("Quali servizi offri?")
+        self.assertIn("siti web", risposta.lower())
+        self.assertIn("gestionali", risposta.lower())
+        self.assertNotIn("Rifiuta di promettere", risposta)
+        self.assertIn("Self/profilo.md", risposta)
+        self.web.assert_not_called()
+
+    def test_servizi_senza_fonti_non_usa_il_web(self):
+        self.scrivi("Self/profilo.md", "## Posizionamento\nTest non pertinente.")
+        risposta = self.chiedi("Quali servizi offri?")
+        self.assertIn("non ho trovato", risposta.lower())
+        self.web.assert_not_called()
+
     def test_fonti_mirate(self):
         self.scrivi("docs/condizioni.md", "I servizi si attivano dopo la firma del contratto.")
         self.scrivi("docs/social.md", "Procedura social per ALFA RISERVATO.")
