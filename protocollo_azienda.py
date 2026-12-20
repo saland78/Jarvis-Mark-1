@@ -85,7 +85,8 @@ def consulta(root, s):
             percorsi = [Path("projects/interni/progetto-piano-editoriale-social.md")]
     else:
         return
-    return [r for p in percorsi if (r := righe_tabella(root, p, tipo))]
+    risultati = [r for p in percorsi if (r := righe_tabella(root, p, tipo))]
+    return (risultati or None) if tipo == "servizi" else risultati
 
 
 def stile(root, comando, preventivo=False):

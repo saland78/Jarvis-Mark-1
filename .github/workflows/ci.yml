@@ -40,4 +40,5 @@ jobs:
             tests/test_sviluppo_clienti_sicurezza.py \
             tests/test_continuita_commerciale.py \
             tests/test_storico_commerciale.py \
-            tests/test_direzione.py
+            tests/test_direzione.py \
+            tests/test_operativita.py::Operativa::test_servizi_senza_listino_usa_il_profilo

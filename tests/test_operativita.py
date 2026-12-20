@@ -277,6 +277,16 @@ class Operativa(unittest.TestCase):
         self.assertNotIn("verifica", [c.args[0] for c in model.call_args_list])
         self.assertNotIn("investire", extra["voce"])
 
+    def test_servizi_senza_listino_usa_il_profilo(self):
+        self.scrivi(
+            "Self/profilo.md",
+            "## L'offerta\nOffro siti web, e-commerce, gestionali SaaS, automazioni AI, analisi dati e strategie.",
+        )
+        risposta = self.chiedi("Quali servizi offri?")
+        self.assertIn("siti web", risposta.lower())
+        self.assertIn("Self/profilo.md", risposta)
+        self.web.assert_not_called()
+
     def test_fonti_mirate(self):
         self.scrivi("docs/condizioni.md", "I servizi si attivano dopo la firma del contratto.")
         self.scrivi("docs/social.md", "Procedura social per ALFA RISERVATO.")
