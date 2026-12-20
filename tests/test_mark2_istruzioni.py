@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import istruzioni
+import profilo_esecutivo
 import server
 import telegram_bot
 
@@ -26,6 +27,14 @@ class LetturaIstruzioni(unittest.TestCase):
 
     def test_il_file_vero_del_progetto_si_legge(self):
         self.assertIn("## Conferme", istruzioni.leggi(istruzioni.PERCORSO))
+
+    def test_profilo_e_auto_correzione_sono_chiari(self):
+        testo = istruzioni.leggi(istruzioni.PERCORSO)
+        for frase in ("WooCommerce", "ricerca lead", "auto-correzione", "dopo l'approvazione",
+                      "affitti brevi", "non dichiarare di averlo consultato"):
+            self.assertIn(frase, testo)
+        self.assertIn("WooCommerce", profilo_esecutivo.ASSI)
+        self.assertIn("ricerca lead", profilo_esecutivo.ASSI)
 
 
 class Canale(unittest.TestCase):

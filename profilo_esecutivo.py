@@ -1,10 +1,10 @@
 """Profilo locale e istruzioni minime per ogni specialista."""
 
-ASSI = ("Andrea Salardi lavora da solo con AndreaDesign, come ditta individuale.\n"
-        "1. Siti su misura, WordPress modulare, sviluppo full-stack, SEO tecnica e GEO. "
+ASSI = ("Andrea Salardi lavora da solo con AndreaDesign, come ditta individuale, web designer e SEO specialist a Modena.\n"
+        "1. Siti su misura, WordPress/WooCommerce, e-commerce, sviluppo full-stack, SEO tecnica e GEO, digital marketing. "
         "Prestazioni 100/100 come obiettivo da misurare.\n"
-        "2. SaaS, gestionali verticali come Aurea Pro e soluzioni per la ristorazione, automazioni AI.\n"
-        "3. Editoria indipendente, KDP, scrittura e produzione musicale.")
+        "2. Analisi, ricerca lead, SaaS, gestionali verticali come Aurea Pro, automazioni AI, analisi dati e strategie.\n"
+        "3. Editoria indipendente, KDP, scrittura e produzione musicale. Non assumere attività di affitti brevi.")
 
 
 def dominio(testo):
