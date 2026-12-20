@@ -1,0 +1,18 @@
+[project]
+name = "jarvis-base"
+version = "1.0.0"
+description = "Jarvis 1.0 Base: assistente personale in italiano con voce, pagina web, Telegram e posta, tutto con servizi gratuiti"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "numpy>=1.26",
+    "kokoro-onnx>=0.4",
+    "vosk==0.3.44",
+    "sounddevice>=0.5",
+    "anthropic>=2.19",
+]
+
+[project.optional-dependencies]
+mark-iv = ["psutil>=7.2", "watchdog>=7.1"]
+mark-v = ["pyspellchecker==0.9.1", "psutil>=7.2", "watchdog>=7.1", "sqlite-vec>=0.1.9", "webrtcvad-wheels>=2.0.14", "Pillow>=11", "python-docx>=1.2", "openpyxl>=3.1.5", "python-pptx>=1.0.2", "defusedxml>=0.7", "pypdf>=6", "reportlab>=4", "odfpy>=1.4.1"]

@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Prova voce</title>
+<style>body{background:#07171d;color:#eef8fc;font:18px/1.5 system-ui;margin:0}main{max-width:760px;margin:9vh auto;padding:24px}header{color:#77e1dc;font-size:15px;letter-spacing:2px}progress{width:100%;accent-color:#66d7bf}h1{line-height:1.22;font-size:clamp(28px,5vw,46px);min-height:130px}button{background:#95ece6;padding:14px 20px;font:inherit;border:0;border-radius:10px;cursor:pointer;margin:8px 8px 0 0;color:#092427}button+button{background:#22404a;color:white}button:disabled{opacity:.42}p{color:#bed3d9}#stato{color:#ffdc81}pre{white-space:pre-wrap;font:inherit}</style>
+<main><header>JARVIS &nbsp; / &nbsp; PROVA VOCE LOCALE</header>
+<p id="n"></p><progress id="barra"></progress><h1 id="frase">Caricamento…</h1>
+<p id="stato" role="status">Premi Registra e parla dopo il segnale. La registrazione si ferma dopo una pausa.</p>
+<button id="rec" disabled>Registra</button><button id="prima" disabled>Indietro</button><button id="salta" disabled>Avanti</button>
+<pre id="esito"></pre><p>Un clic per intervento. Puoi usare anche la barra spaziatrice. Il microfono si chiude dopo ogni frase. Le registrazioni restano sul Mac. Nessun messaggio parte da questa pagina.</p></main>
+<script>
+const el=id=>document.getElementById(id);
+let sessione,i=0,registrazione,occupato=false;
+const stato=s=>el('stato').textContent=s;
+function mostra(){
+ const q=sessione.frasi.length;
+ el('n').textContent=(sessione.live?'Collaudo':'Raccolta')+' · '+Math.min(i+1,q)+' di '+q+' · '+sessione.fatti.length+' salvate';
+ el('barra').max=q;el('barra').value=sessione.fatti.length;
+ el('frase').textContent=sessione.frasi[i] || (sessione.fatti.length===q?'Registrazioni completate':'Torna indietro per le frasi mancanti');
+ el('rec').disabled=occupato||i>=q;el('prima').disabled=occupato||!i;el('salta').disabled=occupato||i>=q;
+ el('rec').textContent=sessione.fatti.includes(i)?'Registra di nuovo':'Registra';
+}
+fetch('/sessione').then(r=>r.json()).then(s=>{sessione=s;i=s.frasi.findIndex((_,j)=>!s.fatti.includes(j));if(i<0)i=s.frasi.length;mostra()});
+el('prima').onclick=()=>{i--;mostra()};el('salta').onclick=()=>{i++;mostra()};
+el('rec').onclick=async()=>{
+ if(registrazione?.state==='recording'){registrazione.stop();return}
+ if(occupato)return;occupato=true;mostra();let stream,ctx,timer,interrotta=false;
+ const chiudi=()=>{clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());ctx?.close()};
+ try {
+ ctx=new AudioContext();await ctx.resume();
+ stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1},video:false});
+ const a=ctx.createAnalyser(),buf=new Float32Array(2048);ctx.createMediaStreamSource(stream).connect(a);
+ const pezzi=[];registrazione=new MediaRecorder(stream);
+ registrazione.ondataavailable=e=>pezzi.push(e.data);
+ registrazione.onstop=async()=>{
+ chiudi();
+ if(interrotta){occupato=false;mostra();stato('Limite di 55 secondi. Nessun comando eseguito. Ripeti in due parti.');return}
+ el('rec').disabled=true;stato('Salvataggio sul Mac…');
+ try{
+ const r=await fetch('/audio/'+i,{method:'POST',headers:{'X-Prova':sessione.chiave},body:new Blob(pezzi)});
+ if(!r.ok)throw Error();const v=await r.json();if(!sessione.fatti.includes(i))sessione.fatti.push(i);
+ if(sessione.live)el('esito').textContent=[v.trascritto,v.intento,v.azione,v.dettaglio].filter(Boolean).join('\n\n');
+ i++;stato('Salvata. '+(i<sessione.frasi.length?'Premi Registra per continuare.':'Puoi tornare in chat.'));
+ }catch{stato('Salvataggio non riuscito. Riprova.')}finally{occupato=false;mostra()}
+ };
+ registrazione.start();el('rec').disabled=false;el('rec').textContent='Fine';stato('Parla ora. Premi Fine se c’è rumore continuo.');
+ const inizio=performance.now();let ultima=0,attivi=0;
+ timer=setInterval(()=>{a.getFloatTimeDomainData(buf);const ora=performance.now();
+ if(Math.sqrt(buf.reduce((v,x)=>v+x*x,0)/buf.length)>.016){ultima=ora;attivi++}
+ if(registrazione.state!=='recording')return;
+ if(ora-inizio>45000)stato('Restano meno di dieci secondi. Premi Fine per inviare la frase completa.');
+ if(ora-inizio>55000){interrotta=true;registrazione.stop();return}
+ if(attivi>3&&ora-ultima>2000)registrazione.stop()},50)
+ }catch{chiudi();occupato=false;mostra();stato('Microfono non disponibile. Consenti il microfono per questa pagina.')}
+};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)el('rec').click()}});
+</script></html>

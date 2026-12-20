@@ -1,0 +1,2 @@
+# i file .bat di Windows vogliono la fine riga di Windows
+*.bat text eol=crlf

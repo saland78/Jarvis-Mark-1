@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key>
+    <string>CalendarioJarvis</string>
+    <key>CFBundleIdentifier</key>
+    <string>it.andreadesign.jarvis-calendario</string>
+    <key>CFBundleName</key>
+    <string>Jarvis Calendario</string>
+    <key>CFBundleDisplayName</key>
+    <string>Jarvis Calendario</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Jarvis legge gli appuntamenti del tuo account Google sincronizzati in Calendario sul Mac, per risponderti quando chiedi l’agenda sull’iPad.</string>
+</dict>
+</plist>

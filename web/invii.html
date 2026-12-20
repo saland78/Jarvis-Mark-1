@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invii · Jarvis Mark</title>
+<link rel="stylesheet" href="/invii.css">
+<script defer src="/invii.js"></script>
+</head>
+<body>
+<header><div class="barra"><a href="/" title="Scrivania di Jarvis"><span class="segno">J</span> JARVIS <small>MARK</small></a><span>AndreaDesign</span></div></header>
+<main>
+<h1>Invii</h1>
+<nav aria-label="Tipo di operazione">
+<button type="button" id="posta" aria-pressed="true">Email</button>
+<button type="button" id="documento" aria-pressed="false">Fattura elettronica</button>
+</nav>
+<div class="griglia">
+<section>
+<form id="mail" autocomplete="off">
+<h2>Nuova email</h2>
+<p id="da">Verifico la casella aziendale…</p>
+<label>Destinatario<input type="email" name="a" required maxlength="254" placeholder="nome@azienda.it"></label>
+<label>Oggetto<input name="oggetto" maxlength="160" required></label>
+<label>Messaggio<textarea name="corpo" rows="9" maxlength="10000" required></textarea></label>
+<button class="primario" type="submit" disabled>Controlla email</button>
+</form>
+<form id="fattura" hidden autocomplete="off">
+<h2>Fattura ordinaria</h2>
+<p>TD01 · Una prestazione in euro, cliente aziendale italiano. Verifica le condizioni fiscali prima di procedere.</p>
+<p id="fonte">La partita IVA dell’emittente proviene dal Second Brain. Per le bozze collegate verifica che la sede nella scheda includa via, CAP, comune e provincia.</p>
+<input name="bozza" type="hidden" value="">
+<fieldset><legend>Documento</legend>
+<label>Numero fattura<input name="numero" required maxlength="20"></label>
+<label>Data<input name="data" type="date" required></label>
+<label class="esteso">Progressivo univoco del file<input name="progressivo" maxlength="5" required pattern="[A-Za-z0-9]{1,5}" placeholder="Da 1 a 5 lettere o cifre"></label>
+</fieldset>
+<fieldset><legend>Emittente · Ditta individuale</legend>
+<label>Nome<input name="nome" required></label>
+<label>Cognome<input name="cognome" required></label>
+<label class="esteso">Partita IVA<input name="iva" inputmode="numeric" pattern="[0-9]{11}" required></label>
+<label class="esteso">Via e numero civico<input name="indirizzo" required></label>
+<label class="esteso">Comune<input name="comune" required></label>
+<label>CAP<input name="cap" inputmode="numeric" pattern="[0-9]{5}" required></label>
+<label>Provincia<input name="provincia" maxlength="2" placeholder="Sigla" required></label>
+</fieldset>
+<fieldset><legend>Cliente</legend>
+<label class="esteso">Ragione sociale<input name="cliente" required></label>
+<label class="esteso">Partita IVA<input name="piva" inputmode="numeric" pattern="[0-9]{11}" required></label>
+<label class="esteso">Via e numero civico<input name="sede" required></label>
+<label class="esteso">Comune<input name="comuneCliente" required></label>
+<label>CAP<input name="capCliente" inputmode="numeric" pattern="[0-9]{5}" required></label>
+<label>Provincia<input name="provinciaCliente" maxlength="2" required placeholder="Sigla"></label>
+<label>Codice destinatario<input name="codice" required maxlength="7"></label>
+<label>PEC se pertinente<input name="pec" type="email"></label>
+</fieldset>
+<fieldset><legend>Prestazione e imposte</legend>
+<label class="esteso">Descrizione<input name="causale" maxlength="512" required></label>
+<label class="esteso">Condizioni di pagamento<input name="pagamento" maxlength="180" required></label>
+<label class="esteso">Compenso in euro, senza bollo<input name="importo" inputmode="decimal" required placeholder="0,00"></label>
+<label>Regime<select name="regime" required><option value="">Verifica…</option><option value="RF19">RF19 · Forfettario</option></select></label>
+<label>Natura<select name="natura" required><option value="">Verifica…</option><option value="N2.2">N2.2 · Non soggetta, altri casi</option></select></label>
+<label class="esteso">Riferimento normativo<input name="riferimento" required maxlength="100"></label>
+<label class="esteso">Bollo virtuale<select name="bollo" required><option value="">Verifica…</option><option value="no">Non previsto</option><option value="assolto">2,00 € a carico dell’emittente</option><option value="addebitato">2,00 € addebitati al cliente</option></select></label>
+</fieldset>
+<button class="primario" type="submit" disabled>Verifica XML e totale</button>
+</form>
+<div id="anteprima" hidden>
+<h2 tabindex="-1" id="titolo">Controllo finale</h2>
+<dl id="riepilogo"></dl>
+<strong id="domanda"></strong>
+<div class="azioni"><button id="modifica">Torna alla bozza</button><button class="primario" id="conferma"></button></div>
+</div>
+<p role="status" aria-live="polite" id="esito"></p>
+</section>
+<aside>
+<div id="guidaMail"><h2>Conferma sul Mac</h2>
+<ol><li>Verifica destinatario, oggetto e testo.</li><li>Apri la finestra di conferma sul Mac. Solo <b>Invia questa email</b> autorizza Apple Mail.</li><li>Controlla la casella aziendale per l’esito.</li></ol>
+<p>Un solo destinatario, senza copie o allegati. Gmail è esclusa dagli invii. Un messaggio identico già accettato da Mail o con esito incerto resta bloccato.</p>
+<p>Al primo utilizzo macOS potrebbe chiedere il permesso di controllare Mail.</p></div>
+<div id="guidaFattura" hidden><h2>Fatture e Corrispettivi</h2>
+<ol><li>Verifica il riepilogo e scarica il file XML sul Mac.</li><li>Accedi al portale dell’Agenzia e importa il file nella procedura di fatturazione.</li><li>Ricontrolla importi, numero e dati fiscali. Conferma l’invio sul portale e verifica la ricevuta.</li></ol>
+<a class="esterno" href="https://ivaservizi.agenziaentrate.gov.it/portale/" target="_blank" rel="noopener noreferrer">Apri il portale ufficiale ↗</a>
+<p>Il download non trasmette la fattura. Per altri regimi, più prestazioni, ritenute, contributi o note di credito usa il portale.</p></div>
+</aside>
+</div>
+</main>
+</body></html>

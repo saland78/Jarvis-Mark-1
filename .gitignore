@@ -1,0 +1,47 @@
+# segreti e dati personali: non vanno mai su GitHub
+.env
+.rete-jarvis/
+server_jarvis.txt
+posta_viste.json
+sveglia_voce.txt
+cervello/note.md
+cervello/.indice.json
+voci.json
+# file generati
+cache_voce/
+prova_voci/
+modelli/
+*.log
+__pycache__/
+.venv/
+.DS_Store
+layout_finestre.json
+posta_importanti.json
+posta_caselle.json
+posta_caselle.nuovo
+telegram-offset-*
+
+# migrazione dalla copia in Application Support (9/12/2026)
+.migrazione-backup/
+profilo-voce/
+Jarvis Calendario.app/
+calendario-risposte/
+
+# misure di efficienza (misura_efficienza.py)
+.misure/
+
+# Dati dell'installazione locale
+.env.*
+!.env.example
+*.bak*
+*.sqlite*
+*.db
+*.pub
+*.pem
+*.key
+Allegati/
+REGOLE-JARVIS.md
+fonti-commerciali.tsv
+jarvis_vi/AccessoPosta
+docs/COLLAUDO*
+.ruff_cache/

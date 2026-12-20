@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-labelledby="titolo desc">
+<title id="titolo">Jarvis Mark VI · Come viene gestita la voce</title>
+<desc id="desc">Il microfono e le note vocali di WhatsApp arrivano al riconoscimento locale. Se la voce esita, Jarvis aspetta. Le pause non entrano in memoria. Alla fine di un comando il router seleziona il contesto e prepara una risposta.</desc>
+<defs>
+ <style>
+ text{font-family:Helvetica,Arial,sans-serif;fill:#edf6fb;font-size:19px}
+ .cap{font-family:Menlo,monospace;font-size:15px;letter-spacing:1px;fill:#61ded4}
+ .tit{font-size:23px;font-weight:bold}
+ .d{fill:#b8cbd8;font-size:17px}
+ .a{fill:#ffd595}
+ .card{fill:#102838;stroke:#305064;stroke-width:1.5}
+ .flow{fill:none;stroke:#67dfd3;stroke-width:2;marker-end:url(#arr)}
+ </style>
+ <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#67dfd3"/></marker>
+</defs>
+<rect width="1200" height="780" rx="22" fill="#081925"/>
+<text class="cap" x="48" y="46">J.A.R.V.I.S.   /   MARK VI     •     COPIA DI COLLAUDO</text>
+<text x="48" y="99" style="font-size:40px;font-weight:bold">Quando una pausa diventa un comando?</text>
+<text class="d" x="48" y="134">La voce può fermarsi per ascoltare. Solo la richiesta completa passa agli strumenti e al contesto di lavoro.</text>
+<path d="M48 160H1152" stroke="#305064"/>
+<text class="cap" x="48" y="197">01   INGRESSO</text>
+<text class="cap" x="424" y="197">02   SUL MAC</text>
+<text class="cap" x="812" y="197">03   ESITO</text>
+<g class="card">
+ <rect x="48" y="218" width="313" height="132" rx="12"/>
+ <rect x="48" y="376" width="313" height="117" rx="12"/>
+ <rect x="424" y="218" width="324" height="275" rx="12"/>
+ <rect x="812" y="218" width="340" height="109" rx="12"/>
+ <rect x="812" y="347" width="340" height="111" rx="12"/>
+ <rect x="812" y="478" width="340" height="110" rx="12"/>
+</g>
+<text class="tit" x="69" y="257">Microfono del Mac</text>
+<text class="d" x="69" y="290">«Parla» termina al tuo comando.</text>
+<text class="d" x="69" y="317">«Interrompi a voce» usa il VAD.</text>
+<text class="tit" x="69" y="416">WhatsApp</text>
+<text class="d" x="69" y="446">Il vocale arriva già completo.</text>
+<text class="d" x="69" y="471">Il testo digitato resta invariato.</text>
+<path class="flow" d="M361 284H420"/><path class="flow" d="M361 434H420"/>
+<text class="tit" x="448" y="260">Filtro del segnale</text>
+<text class="d" x="448" y="289">Energia e spettro a 16 kHz</text>
+<path d="M448 311H722" stroke="#305064"/>
+<text class="tit" x="448" y="349">Trascrizione locale</text>
+<text class="d" x="448" y="378">Parakeet e riscontro con Vosk</text>
+<path d="M448 399H722" stroke="#305064"/>
+<text class="tit" x="448" y="436">Analisi della frase</text>
+<text class="d" x="448" y="465">Pause, dettati, misure e assensi</text>
+<path class="flow" d="M748 273H808"/><path class="flow" d="M748 401H808"/><path class="flow" d="M748 465H778V531H808"/>
+<text class="tit" x="834" y="253">Rumore o «mmm»</text>
+<text class="d" x="834" y="282">Nessun nuovo turno. Riprende</text>
+<text class="d" x="834" y="305">la voce eventualmente sospesa.</text>
+<text class="tit a" x="834" y="381">«Prepara una mail per…»</text>
+<text class="d" x="834" y="410">Durante un’interruzione il Mac</text>
+<text class="d" x="834" y="433">aspetta fino a 3,2 s di pausa.</text>
+<text class="tit" x="834" y="514">Richiesta completa</text>
+<text class="d" x="834" y="543">Una sola richiesta al router,</text>
+<text class="d" x="834" y="565">con il contesto del suo canale.</text>
+<text class="cap" x="48" y="549">04   RISPOSTA E CONTINUITÀ</text>
+<path class="flow" d="M982 588V613"/>
+<rect x="48" y="617" width="1104" height="103" rx="12" fill="#103138" stroke="#398184"/>
+<text class="tit" x="72" y="656">Contesto e strumenti</text>
+<text class="d" x="72" y="688">Solo azioni già consentite</text>
+<path class="flow" d="M348 668H414"/>
+<text class="tit" x="446" y="656">Risposta italiana</text>
+<text class="d" x="446" y="688">Testo e sintesi locale</text>
+<path class="flow" d="M696 668H762"/>
+<text class="tit" x="795" y="656">Mac o WhatsApp</text>
+<text class="d" x="795" y="688">Ogni canale mantiene il suo filo</text>
+<text class="d" x="48" y="755">VAD = rilevamento della voce. Il filtro lavora in locale. Nessun nuovo servizio vocale esterno.</text>
+</svg>

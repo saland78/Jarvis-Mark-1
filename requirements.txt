@@ -1,0 +1,6 @@
+numpy>=1.26
+kokoro-onnx>=0.4      # voce locale gratuita
+vosk==0.3.44          # ascolto offline della parola di risveglio
+sounddevice>=0.5      # microfono
+qrcode[pil]>=8       # QR per configurare il telefono sulla Wi-Fi
+anthropic>=2.19     # Claude Haiku come primo cervello (chiave ANTHROPIC_API_KEY nel .env)

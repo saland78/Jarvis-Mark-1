@@ -1,0 +1,4 @@
+#!/bin/zsh
+set -e
+cd -- "${0:A:h}"
+exec "${JARVIS_PYTHON:-.venv/python-mark/bin/python}" -B terminale_jarvis.py

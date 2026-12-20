@@ -1,0 +1,228 @@
+{
+  "version": 2,
+  "context_variables": {
+    "channel": [
+      "whatsapp",
+      "mac",
+      "voice"
+    ],
+    "urgency": "normal",
+    "tone": "naturale",
+    "private": false,
+    "threads": 0,
+    "requires_explicit_confirmation": true
+  },
+  "ambiguity_policy": {
+    "minimum": 0.68,
+    "gap": 0.12,
+    "question_limit": 1
+  },
+  "entity_resolution_rules": {
+    "ordinal": 1,
+    "recipient": 0.99,
+    "subject": 0.92,
+    "name": 0.88,
+    "date": 0.8,
+    "active": 0.71
+  },
+  "intents": {
+    "pause": {
+      "canonical_synonyms_it": {
+        "sospendi gli invii": 1,
+        "lascia tutto in sospeso": 0.97
+      },
+      "features": [
+        [
+          "negazione",
+          "spedizione",
+          1
+        ],
+        [
+          "negazione",
+          "scarto",
+          1
+        ]
+      ]
+    },
+    "cancel_draft": {
+      "canonical_synonyms_it": {
+        "molla": 0.92,
+        "lascia perdere": 0.85,
+        "scarta": 1,
+        "annulla": 1,
+        "butta via": 0.88,
+        "cestina": 0.93,
+        "non mi serve piu": 0.85
+      },
+      "features": [
+        [
+          "scarto",
+          0.84
+        ]
+      ]
+    },
+    "send_mail": {
+      "canonical_synonyms_it": {
+        "sgancia": 0.83,
+        "fai partire": 0.95,
+        "fa partire": 0.9,
+        "via libera": 0.75,
+        "mandaglielo": 0.8,
+        "fallo partire": 0.9,
+        "spediscila": 0.96,
+        "invia": 0.92,
+        "manda": 0.9,
+        "inoltra": 0.85,
+        "gira": 0.84,
+        "dagli il via": 0.84
+      },
+      "anti_patterns": [
+        "non",
+        "verifica",
+        "prova a vedere",
+        "senza",
+        "se fosse",
+        "simula",
+        "cosa succede",
+        "vorrei dire",
+        "controlla",
+        "solo leggere"
+      ],
+      "features": [
+        [
+          "spedizione",
+          "delega",
+          0.84
+        ]
+      ]
+    },
+    "read_mail": {
+      "canonical_synonyms_it": {
+        "ha risposto": 0.93,
+        "ho ricevuto": 0.81,
+        "in arrivo": 0.82,
+        "posta nuova": 0.94,
+        "mail non lette": 0.96,
+        "leggimi le mail": 1,
+        "guarda la posta": 0.98,
+        "c e posta": 0.96,
+        "qualcuno mi ha scritto": 0.9,
+        "che mi scrivono": 0.83,
+        "hai novita dalla posta": 0.9
+      },
+      "features": [
+        [
+          "novita",
+          "corrispondenza",
+          0.86
+        ]
+      ]
+    },
+    "draft_mail": {
+      "canonical_synonyms_it": {
+        "butta giu": 0.93,
+        "metti giu": 0.84,
+        "bozza per": 0.92,
+        "nuova mail": 1,
+        "altra mail": 0.98,
+        "scrivi una mail": 1,
+        "scrivere una mail": 0.98,
+        "prepara una mail": 1,
+        "due righe per": 0.87,
+        "mandami una mail": 0.91
+      }
+    },
+    "list_drafts": {
+      "canonical_synonyms_it": {
+        "quali bozze": 0.98,
+        "in bozza": 0.88,
+        "elenco bozze": 1,
+        "fammi vedere le bozze": 1,
+        "quante bozze": 0.97,
+        "mail in sospeso": 0.93,
+        "mail aperte": 0.95,
+        "bozze aperte": 0.95
+      }
+    },
+    "select_draft": {
+      "canonical_synonyms_it": {
+        "riprendi": 0.89,
+        "torna alla": 0.9,
+        "torniamo alla": 0.91,
+        "passiamo alla": 0.9,
+        "quella del": 0.86,
+        "fammi rivedere": 0.8
+      }
+    },
+    "status_check": {
+      "canonical_synonyms_it": {
+        "a che punto siamo": 0.99,
+        "e pronta": 0.8,
+        "cosa ti ricordi": 0.93,
+        "riassumimi il contesto": 0.99,
+        "arrivi effettivamente": 0.95,
+        "e partita": 0.9
+      }
+    },
+    "briefing": {
+      "canonical_synonyms_it": {
+        "aggiornami": 1,
+        "briefing": 1,
+        "come siamo messi oggi": 0.96,
+        "da dove cominciamo oggi": 0.94,
+        "cosa devo sapere oggi": 0.9,
+        "priorita di oggi": 0.92
+      }
+    },
+    "style": {
+      "canonical_synonyms_it": {
+        "piu cordiale": 0.93,
+        "piu asciutta": 0.96,
+        "piu diretta": 0.95,
+        "piu breve": 0.91,
+        "meno formale": 0.87,
+        "piu formale": 0.95,
+        "piu conciso": 0.91,
+        "tono professionale": 0.9
+      }
+    },
+    "update_draft": {
+      "canonical_synonyms_it": {
+        "aggiungi al testo": 1,
+        "continua con": 0.91,
+        "cambia destinatario": 1,
+        "cambia l oggetto": 1,
+        "nell oggetto": 0.98,
+        "il destinatario": 0.92,
+        "correggi": 0.85,
+        "scrivi anche": 0.9
+      }
+    },
+    "queue_mail": {
+      "canonical_synonyms_it": {
+        "metti in coda": 1,
+        "manda entrambe": 1,
+        "le due pronte": 1,
+        "mandale tutte": 0.95
+      },
+      "features": [
+        [
+          "plurale",
+          "pronte",
+          "delega",
+          0.87
+        ]
+      ]
+    }
+  },
+  "concepts": {
+    "negazione": "\\b(non|mai|nessun\\w*|evita\\w*|fermo|ferma|blocca\\w*|aspetta|rimanda)\\b",
+    "spedizione": "\\b(?:sped\\w*|invi\\w*|mand\\w*|inoltr\\w*|part(?:a|ano|ire|enza)|gir[ai]\\w*)\\b",
+    "scarto": "\\b(?:scart\\w*|elimin\\w*|cestin\\w*|cancell\\w*|butt\\w* via)\\b",
+    "corrispondenza": "\\b(?:casell\\w*|inbox|posta|e ?mail|messagg\\w*)\\b",
+    "novita": "\\b(?:ricev\\w*|entrata|arrivat\\w*|novita|qualcosa|nuov\\w*|inedit\\w*|scritto|scrivono|recapit\\w*)\\b",
+    "plurale": "\\b(?:tutte|due|entrambe|quelle|bozze)\\b",
+    "pronte": "\\b(?:pront\\w*|a posto|complet\\w*|finite|finite da spedire)\\b",
+    "delega": "\\b(?:fami|fammi|mi fai|fai|falle|falla|fallo|lascia|puoi|vorrei|potresti)\\b"
+  }
+}

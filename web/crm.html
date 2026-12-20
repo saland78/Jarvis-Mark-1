@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Direzione commerciale · Jarvis</title>
+<link rel="stylesheet" href="/crm.css">
+<script defer src="/crm.js"></script>
+</head>
+<body>
+<header><div class="barra"><a href="/" class="marca"><i></i>J.A.R.V.I.S. <b>MARK</b></a>
+<span class="sicuro">Solo sul Mac · Nessun invio ai clienti</span><button id="aggiorna">↻ Aggiorna</button></div></header>
+<main>
+<div class="riga"><h1>Direzione commerciale</h1><button id="nuovo" class="primario">＋ Nuova scheda</button></div>
+<p id="stato" role="status">Controllo Obsidian, posta e calendario…</p>
+<p id="avviso" role="alert"></p>
+<div id="numeri"></div>
+<nav aria-label="Sezioni">
+<button data-pagina="elenco" aria-pressed="true">Relazioni</button>
+<button data-pagina="agenda">Scadenze</button>
+<button data-pagina="lavori">Commesse</button>
+<button data-pagina="canali">Canali</button>
+<button data-pagina="opzioni">Orari e soglia</button>
+</nav>
+<section id="elenco">
+<div class="filtri"><input type="search" id="cerca" aria-label="Cerca" placeholder="Cerca nome, email o dominio"><select id="fase" aria-label="Filtra per fase"></select></div>
+<div class="scorre"><table><thead><tr><th>Nome</th><th>Fase</th><th>Ultimo scambio email</th><th>Prossima azione</th></tr></thead><tbody id="righe"></tbody></table></div>
+<div id="richieste"></div>
+</section>
+<section id="agenda" hidden><h2>Da controllare entro sette giorni</h2><p>Le scadenze dei preventivi sono verifiche interne. Controlli eventuali risposte prima di ricontattare una persona.</p><div id="priorita"></div></section>
+<section id="lavori" hidden><h2>Carico e redditività</h2><p id="capacita"></p><div id="rischi"></div>
+<div class="scorre"><table><thead><tr><th>Commessa</th><th>Stato</th><th>Ore registrate / piano</th><th>Margine diretto</th><th>Resa oraria</th><th>Controlli</th></tr></thead><tbody id="progetti"></tbody></table></div>
+<p>Il margine sottrae i costi diretti dal compenso. Sono escluse imposte, spese fisse e remunerazione del proprio lavoro. La resa è una stima fino alla chiusura della commessa.</p><div id="storici"></div></section>
+<section id="canali" hidden><h2>Risultati per canale</h2><p>Le schede contano per canale di acquisizione. Gli esiti e le ore commerciali contano per canale dell’attività registrata. Una email ricevuta da sola non è una risposta utile. Un trattino indica un dato mancante.</p>
+<div class="scorre"><table><thead><tr><th>Canale</th><th>Schede</th><th>Contatti</th><th>Risposte utili</th><th>Appuntamenti</th><th>Offerte inviate</th><th>Accettate</th><th>Ore commerciali</th></tr></thead><tbody id="statistiche"></tbody></table></div><div id="proposte"></div></section>
+<section id="opzioni" hidden><h2>Pianificazione</h2>
+<form id="impostazioni"><label>Disponibilità settimanale<select name="orario"></select></label>
+<label>Resa minima in €/ora<input type="number" step=".01" min="0" name="soglia" placeholder="Nessuna soglia"></label>
+<p>Il calcolo considera i prossimi sette giorni, da adesso, e sottrae gli impegni dei calendari locali, compreso Google principale. Un evento di giornata intera occupa tutte le ore di lavoro. Gli appuntamenti sovrapposti contano una volta sola.</p>
+<button class="primario">Salva impostazioni</button></form></section>
+</main>
+<dialog id="scheda"><form id="modifica">
+<div class="riga"><h2 id="titolo">Scheda</h2><button type="button" id="chiudi" aria-label="Chiudi">✕</button></div>
+<p id="fonte"></p><div id="campi" class="griglia"></div>
+<h3>Attività e contatti</h3><div id="scambi"></div>
+<details id="evento"><summary>Registra attività, esito e tempo impiegato</summary><div id="eventoCampi" class="griglia"></div></details>
+<h3>Commesse</h3><p id="riferimenti"></p><div id="incarichi"></div>
+<button type="button" id="aggiungi">＋ Aggiungi commessa</button>
+<footer><span id="errore" role="alert"></span><button type="button" id="annulla">Annulla</button><button class="primario">Salva sul Mac</button></footer>
+</form></dialog>
+</body></html>
