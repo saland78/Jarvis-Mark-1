@@ -133,6 +133,8 @@ def _siti(incarico):
 def seleziona(incarico, siti, inviati, note):
     scelti, visti, esclusi = [], set(), 0
     for s in siti:
+        if not isinstance(s, dict) or not all(isinstance(s.get(k), str) for k in ("nome", "fonte", "evidenza")):
+            continue
         try:
             dominio = fonti._dominio(s["fonte"])
         except ValueError:
@@ -252,7 +254,8 @@ def bozza(sito, incarico, stile):
     if stile == "breve":
         proposta = "Posso semplificare il contatto dal sito" + (" e automatizzare la prima risposta" if incarico.automazione else "")
     if incarico.pmi and incarico.automazione and not incarico.web:
-        proposta = "Posso aiutarvi a usare l’intelligenza artificiale per " + idea(sito)
+        proposta = ("Posso aiutarvi a usare l’intelligenza artificiale per automatizzare la raccolta dei dati: "
+                    + idea(sito))
     return (f"{saluto_jarvis.formula()}, sono Andrea Salardi di AndreaDesign. {apertura}\n{proposta}. {domanda}\n"
             "Andrea Salardi · andreadesign.it")
 
@@ -265,7 +268,8 @@ def esegui(incarico, env, reale, stile, annuncia):
         return "Signore, controllo dello storico incompleto. Ricerca sospesa.", "", []
     siti = []
     if incarico.pmi and incarico.settore == "pmi" and zona_pubblica(incarico.zona):
-        siti = aziende_locali.cerca(incarico.zona, fonti._ESCLUDI + _PORTALI, _AZIENDE)
+        siti = [s for s in aziende_locali.cerca(incarico.zona, fonti._ESCLUDI + _PORTALI, _AZIENDE)
+                if isinstance(s, dict) and s.get("segnale") in _AZIENDE]
         siti.sort(key=lambda s: list(_AZIENDE).index(s["segnale"]))
     scelti, esclusi = seleziona(incarico, siti, inviati or set(), note or {})
     if len(scelti) < incarico.quanti:

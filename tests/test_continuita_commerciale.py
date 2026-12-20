@@ -22,6 +22,7 @@ class Commerciale(TestCase):
         test_risposte_personali.Personale.setUp(self)
         self.t = self.f.turno
         self.siti = self.enterContext(patch.object(sviluppo, "_siti", return_value=[IMPRESA]))
+        self.enterContext(patch.object(sviluppo.aziende_locali, "cerca", return_value=[]))
         self.prima = self.enterContext(patch.object(sviluppo.commerciale, "fonti_preventive", return_value=(set(), {})))
         self.addCleanup(self.f.web.assert_not_called)
         self.addCleanup(self.chiedi.assert_not_called)
@@ -162,14 +163,16 @@ for indice, parti in enumerate(permutations(("per PMI", "a Modena", "automazioni
 
 
 class Trasversali(TestCase):
-    setUp = test_risposte_personali.Personale.setUp
+    def setUp(self):
+        test_risposte_personali.Personale.setUp(self)
+        self.enterContext(patch.object(sviluppo.aziende_locali, "cerca", return_value=[]))
 
     def test_pagine_e_bozza_senza_rete(self):
-        def pagina(url):
+        def pagina(url, limite=250_000):
             if url.startswith(sviluppo.fonti._RICERCA):
                 return url, '<a class="result-link" href="https://officina.example.org/">Officina</a>'
             self.assertEqual(url,"https://officina.example.org/")
-            return url, '<html><title>Officina</title><p>Siamo una PMI di Modena. Preventivi online.</p></html>'
+            return url, '<html><title>Officina</title><p>Siamo una PMI di 36123 Modena. Preventivi online. P.IVA IT00000000000.</p></html>'
 
         with patch.object(sviluppo.commerciale,"fonti_preventive",return_value=(set(),{})), \
                 patch.object(sviluppo.fonti,"_pagina_pubblica",side_effect=pagina) as web:

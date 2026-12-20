@@ -2,10 +2,11 @@
 
 Ogni programma di Jarvis fa:  from impostazioni import env, nome_utente
 """
+import os
 from pathlib import Path
 
 CARTELLA = Path(__file__).resolve().parent
-FILE_ENV = CARTELLA / ".env"
+FILE_ENV = Path(os.environ.get("JARVIS_ENV_FILE", str(CARTELLA / ".env")))
 
 
 def _leggi_env():

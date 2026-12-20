@@ -42,6 +42,8 @@ _AVVISO_NON_LETTURA = re.compile(
     r"(?i)^(?:ho preparato la risposta,? ma|mi dispiace,? (?:ma\s+)?non|non)"
     r"[^.!?]{0,80}(?:legger|pronunc|parlar|risponder)[^.!?]{0,60}(?:italiano|voce)"
 )
+_AVVISO_RISERVA = "Ho preparato la risposta, ma il testo va controllato a schermo."
+_AVVISO_SCHERMO = "Signore, la risposta è sullo schermo. Non posso leggerla per intero."
 
 
 class TestoNonPronunciabile(ValueError):
@@ -56,6 +58,8 @@ def stato():
 def _carica_filtro():
     percorso = (Path(PERCORSO).expanduser().resolve().with_name("italiano.py") if PERCORSO
                 else Path.home() / ".codex/skills/jarvis-italiano/italiano.py")
+    if not percorso.is_file():
+        raise RuntimeError("Filtro italiano non disponibile.")
     specifica = spec_from_file_location("filtro_italiano_jarvis", percorso)
     if specifica is None or specifica.loader is None:
         raise RuntimeError("Filtro italiano non disponibile.")
@@ -146,10 +150,11 @@ def prepara_testo(testo, traduttore=None, *, integrale=False):
     from jarvis_vi.voce_sicura import sanitizza
     try:
         pulito = _prepara(sanitizza(testo))
-    except ValueError as errore:
+        valida = _valida(pulito)
+    except (OSError, RuntimeError, ValueError) as errore:
         # Il canale vocale può ripiegare sul testo, mai scartare silenziosamente un dato.
         raise TestoNonPronunciabile("Risposta da verificare a schermo.") from errore
-    if _valida(pulito):
+    if valida:
         return pulito
     if traduttore:
         try:
@@ -173,15 +178,16 @@ def prepara_testo(testo, traduttore=None, *, integrale=False):
 
 def lettura_mac(testo):
     """Una frase non verificabile potrebbe contenere una condizione o un divieto."""
-    if testo.strip() == avviso():
-        return avviso()
+    avviso_lettura = avviso()
+    if testo.strip() == avviso_lettura:
+        return avviso_lettura
     try:
         return prepara_testo(testo, integrale=True)
     except TestoNonPronunciabile:
-        return prepara_testo(
-            "Signore, la risposta è sullo schermo. Non posso leggerla per intero.",
-            integrale=True,
-        )
+        try:
+            return prepara_testo(_AVVISO_SCHERMO, integrale=True)
+        except TestoNonPronunciabile:
+            return _AVVISO_SCHERMO
 
 
 def filtra(testo, traduttore=None):
@@ -192,7 +198,10 @@ def filtra(testo, traduttore=None):
 
 
 def avviso():
-    return _carica_filtro().AVVISO
+    try:
+        return _carica_filtro().AVVISO
+    except (OSError, RuntimeError, AttributeError):
+        return _AVVISO_RISERVA
 
 
 @lru_cache(maxsize=24)
