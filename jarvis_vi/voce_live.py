@@ -47,7 +47,7 @@ def _euro(m):
     return f"{unita} euro e {frazione}"
 
 
-def _prosa(testo):
+def _prosa(testo, *, per_voce=True):
     testo = _PREFISSO.sub("", testo)
     if _TECNICO.search(testo):
         return _ERRORE
@@ -55,9 +55,11 @@ def _prosa(testo):
     if _INCOMPLETO in testo:
         return _INCOMPLETO
     testo = _ORA_POSTA.sub(_posta, testo)
-    testo = _EURO.sub(_euro, testo)
-    testo = re.sub(r"(?m)^[ \t]*[•·][ \t]*","",testo)
-    testo = re.sub(r"[ \t]*[·•|]+[ \t]*",", ",testo)
+    if per_voce:
+        testo = _EURO.sub(_euro, testo)
+    if per_voce:
+        testo = re.sub(r"(?m)^[ \t]*[•·][ \t]*","",testo)
+        testo = re.sub(r"[ \t]*[·•|]+[ \t]*",", ",testo)
     return testo
 
 
@@ -68,9 +70,9 @@ def _visibile(testo):
     parti=[]
     ultimo=0
     for m in _EMAIL_LINK.finditer(testo):
-        parti.extend([_prosa(testo[ultimo:m.start()]), m[0]])
+        parti.extend([_prosa(testo[ultimo:m.start()], per_voce=False), m[0]])
         ultimo=m.end()
-    return "".join(parti)+_prosa(testo[ultimo:])
+    return "".join(parti)+_prosa(testo[ultimo:], per_voce=False)
 
 
 def parlato(testo):

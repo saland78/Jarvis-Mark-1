@@ -47,6 +47,29 @@ def righe_tabella(root, p, tipo):
         return f.Riga(str(p), risultati[0][0], "; ".join(v for _, v in risultati[:16]) + ".")
 
 
+def _righe_profilo_servizi(root, p):
+    sezione = []
+    attiva = False
+    for i, s in righe(root, p):
+        if s.startswith("#"):
+            if attiva:
+                break
+            attiva = f.norm(s).strip() in {"offerta", "l offerta", "mia offerta", "la mia offerta"}
+            continue
+        if attiva and s.strip():
+            sezione.append((i, s))
+    prodotti = [
+        (i, m[1].replace("-", " "))
+        for i, s in sezione
+        if (m := re.match(r"^\|\s*\[\[prodotto-([^\]|]+)", s))
+    ]
+    if prodotti:
+        return f.Riga(str(p), prodotti[0][0], "; ".join(v for _, v in prodotti[:16]) + ".")
+    for i, s in sezione:
+        if not s.startswith("|"):
+            return f.Riga(str(p), i, s)
+
+
 def consulta(root, s):
     if (
         re.search(r"\b(?:quali|che|elenca|mostrami|dimmi|descrivi|cosa)\b", s)
@@ -85,7 +108,18 @@ def consulta(root, s):
             percorsi = [Path("projects/interni/progetto-piano-editoriale-social.md")]
     else:
         return
-    return [r for p in percorsi if (r := righe_tabella(root, p, tipo))]
+    risultati = [r for p in percorsi if (r := righe_tabella(root, p, tipo))]
+    if tipo == "servizi" and not risultati:
+        candidati = sorted(
+            f._percorsi(root, Path("Self")),
+            key=lambda p: (p.name != "self-identita-andrea-salardi.md", p.as_posix()),
+        )
+        for p in candidati:
+            if "superat" in p.stem.casefold():
+                continue
+            if r := _righe_profilo_servizi(root, p):
+                risultati.append(r)
+    return risultati
 
 
 def stile(root, comando, preventivo=False):

@@ -73,7 +73,7 @@ def eventi(payload, cfg, ricezione):
                 if (isinstance(doc, dict) and str(doc.get("mime_type")).split(";")[0] == "audio/ogg"
                         and re.fullmatch(r"[0-9]{6,24}", str(doc.get("id")))):
                     yield dict(m, type="audio", audio={"id": str(doc["id"])})
-                elif isinstance(doc,dict):
+                elif isinstance(doc,dict) and str(doc.get("mime_type")).split(";")[0] != "audio/ogg":
                     yield m
 
 
@@ -309,7 +309,7 @@ def elabora(db,env,rispondi,contesto):
                             if diretta is None:diretta=ponte_live.turno(env,db,riferimento,testo,vocale=vocale,
                                 citazione=citazione,ora=r["ora"],inoltrato=m.get("inoltrato",False),
                                 verificata=m.get("_voce_verificata",False),audit=audit,
-                                m=m if m["type"]=="document" else None,cfg=cfg)
+                                m=m if m["type"]=="document" else None,cfg=cfg,direzione_id=contesto.get("direzione_id"))
                             if diretta is None:
                                 testo=ponte_live.per_strumenti(testo,audit)
                         except (ValueError,OSError,sqlite3.Error,LookupError,TypeError):
@@ -485,8 +485,13 @@ def elabora(db,env,rispondi,contesto):
             c.execute("UPDATE ingressi_wa SET esito=?, dati=? WHERE id=?",
                       (esito,r["dati"] if esito=="in coda" else None,r["id"]))
         if esito in ("accettato testo","accettato vocale","accettato documento") and "riferimento" in locals() and not locals().get("richiamo"):
-            from jarvis_vi import posta_whatsapp
-            posta_whatsapp.ultimo_turno(db,riferimento,r["id"])
+            from jarvis_vi import posta_whatsapp, turni
+            import comprensione
+            comando = comprensione.parole(lingua_jarvis.senza_saluto(locals().get("originale", "")))
+            neutro = (comando not in turni.AZZERA and comando not in turni.AIUTO
+                      and turni.non_valore(comando) and not turni.INDICE.fullmatch(comando))
+            if not neutro or (locals().get("posta") and locals().get("stato_posta") is not None):
+                posta_whatsapp.ultimo_turno(db,riferimento,r["id"])
     if esito=="in coda":
         time.sleep(5)
     return True

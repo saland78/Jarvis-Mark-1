@@ -19,6 +19,31 @@ def _elenco(ar,keys=()):
 def _risposta(s):
     return posta._esito(s)
 
+_CONFERME_PROPOSTE = {
+    'vi-': {'si', 'ok', 'okay', 'va bene', 'confermo', 'salva la regola', 'procedi', 'si confermo', 'no', 'annulla', 'lascia perdere'},
+    'stile-': {'si', 'ok', 'procedi', 'annulla', 'no', 'confermo', 'confermo la preferenza', 'salva la regola'},
+    'regola-': {'si', 'confermo', 'salva la regola', 'ok', 'no', 'annulla'},
+}
+
+def _proposta_continua(t, direzione_id):
+    if not isinstance(direzione_id, str):
+        return False
+    prefisso = next((p for p in _CONFERME_PROPOSTE if direzione_id.startswith(p)), None)
+    if prefisso is None:
+        return False
+    if norm(t) in _CONFERME_PROPOSTE[prefisso]:
+        return True
+    if prefisso == 'vi-':
+        import vi_correzioni
+        vi_correzioni.scarta(direzione_id)
+    elif prefisso == 'stile-':
+        from . import apprendimento
+        apprendimento.scarta(direzione_id)
+    else:
+        import direzione
+        direzione.scarta(direzione_id)
+    return False
+
 def _salva(ar,k,s,esito,mac):
     if not esito:return
     testo,extra=esito
@@ -47,7 +72,7 @@ def _desktop(s):
 
 def _mostra(env,ar,k,mac,nota=''):
     s=ar.get(k)
-    if not s:return _risposta('Non riesco a recuperare quella bozza. Quale vuoi riprendere?')
+    if not s:return None
     ar.focus(k)
     if mac:return _desktop(s)
     return _salva(ar,k,s,comp._passo(env,ar.owner,s,nota),mac)
@@ -83,7 +108,7 @@ def _gestisci(env,db,ar,t,d,mac,m,cfg,ora,vocale,citazione,verificata):
         posta._ritira(p)
         ar.mem.update(queue=[],pending_action='paused')
         if ar.active:ar.stato(ar.active,'draft')
-        return _risposta('Ho fermato gli invii. '+controllo.riepilogo(ar))
+        return _risposta('Ho fermato gli invii. Nessuna operazione eseguita. '+controllo.riepilogo(ar))
     if i=='list_drafts':
         return _risposta(_elenco(ar))
     if i=='clarify':
@@ -209,6 +234,8 @@ def _gestisci(env,db,ar,t,d,mac,m,cfg,ora,vocale,citazione,verificata):
         if not campi and testo.count('@')==1 and not re.search(r'(?i)\b(?:cc|copia|ccn|bcc|allega\w*)\b',testo):
             recapito=invii._EMAIL.search(testo)
             if recapito:campi=bozza.seguito(env,testo[recapito.start():])
+        if not campi and not re.search(r'@|chiocciola',testo,re.I) and re.search(r'\b(?:ristorant\w*|hotel|sito(?: web)?)\b',c):
+            return None
         if not campi and ('@' in testo or 'chiocciola' in c):
             return _risposta('Qual è l’unico indirizzo a cui vuoi scrivere?')
         posta._ritira(p)
@@ -287,7 +314,8 @@ def _gestisci(env,db,ar,t,d,mac,m,cfg,ora,vocale,citazione,verificata):
         return _salva(ar,k,tmp,res,mac)
     return res
 
-def turno(env,db,p,t,*,mac=False,vocale=False,citazione=None,ora=None,inoltrato=False,verificata=False,m=None,cfg=None,audit=None):
+def turno(env,db,p,t,*,mac=False,vocale=False,citazione=None,ora=None,inoltrato=False,verificata=False,m=None,cfg=None,audit=None,direzione_id=None):
+    if _proposta_continua(t,direzione_id):return None
     if inoltrato:return _risposta('Un inoltro non autorizza modifiche o invii.')
     fonte='voice' if vocale else 'mac' if mac else 'whatsapp'
     with ab.sessione(db,p,fonte,copia=True) as ar:
@@ -345,6 +373,9 @@ def turno(env,db,p,t,*,mac=False,vocale=False,citazione=None,ora=None,inoltrato=
             ar.mem.pop('lettura_attiva',None)
             d=nlu.risolvi(t,ar,regole.piano().riservata) if not m else nlu.Decisione('attachment',ar.active,'assign',1,False)
             if audit is not None:audit.append(d)
+            if mac and not ar.righe and d.intent in ('send_mail','blocked') and re.match(
+                    r'(?i)^(?:invia|manda|inoltra|spedisci|trasmetti|emetti|pubblica)\b',t):
+                return None
             ar.mem.update(intent=d.intent,confidence=d.confidence)
             if d.pending_action:ar.mem['pending_action']=d.pending_action
             ar.mem['source']='mac' if mac else 'whatsapp'

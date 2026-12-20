@@ -7,7 +7,7 @@ from datetime import datetime
 import vi_ripresa
 import posta_mac
 from archivio_locale import connessione
-from . import bollettino, regole, posta_esecutiva
+from . import bollettino, regole, posta_esecutiva, turni
 from . import lettura_posta_wa as lettura
 
 _SCHEMA = ("""CREATE TABLE IF NOT EXISTS vi_posta_wa(
@@ -177,6 +177,15 @@ def gestisci(db, profilo, testo, citazione):
     try:
         stato, attiva = precedente(db, profilo, citazione)
         ritorno = bool(_RITORNO.search(c))
+        if (ritorno and not esplicita
+                and re.search(r"\b(?:analisi di mercato|mercato|preventiv\w*|bozza|agenda|meteo)\b", c)):
+            return
+        if attiva and stato and (c in ("ok", "okay", "va bene", "si") or turni.sollecito(c)):
+            if c in ("ok", "okay", "va bene", "si"):
+                return _esito("Va bene. La posta resta aperta.", stato)
+            if stato.get("scelta") is None:
+                return _esito("La posta · l’elenco non lette è ancora aperto. Quale mail vuole leggere?", stato)
+            return _esito(f"La posta · mail {stato['scelta'] + 1} selezionata. Vuole rileggerla o vedere un dettaglio?", stato)
         if not (lista or esplicita or attiva or (ritorno and stato)):
             return
         ricordo = bool(_RICORDA.search(c))

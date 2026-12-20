@@ -36,6 +36,13 @@ _SIN = dict(
     clienti="cliente",
     durano="durata",
     dura="durata",
+    offro="servizi",
+    offri="servizi",
+    offre="servizi",
+    offrono="servizi",
+    offerta="servizi",
+    offerte="servizi",
+    servizio="servizi",
 )
 _PRIVATO = re.compile(
     r"\b(?:cf|c f|p iva|nascita|domicilio|miei|mie|soci[oa]|intestat\w*|insieme a|"

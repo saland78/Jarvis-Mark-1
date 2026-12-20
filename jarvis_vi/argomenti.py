@@ -72,12 +72,6 @@ def gestisci(db, spazio, testo, dati, env):
     c = comprensione.parole(q)
     if not q or c in turni.AZZERA or c in turni.AIUTO or turni.regola(c,dati.get("direzione_id")):
         return
-    from . import memoria_editoriale
-    esito = memoria_editoriale.gestisci(db,spazio,q,dati,env)
-    if esito is not None:
-        dati["_risposta_tematica"] = True
-        diagnostica.segna(intento="scrittura", strumento="Memoria editoriale", fallback="")
-        return esito
     if not _pubblica(q,True) or not (_FATTO.match(q) or _SEGUITO.match(q)):
         return
     from . import legami_pubblici

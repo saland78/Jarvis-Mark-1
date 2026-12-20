@@ -366,7 +366,7 @@ class Azienda(TestCase):
             self.assertEqual(invia.call_count, 2)
             prima, dopo = invia.call_args_list
             self.assertIn("secondi", prima.args[0])
-            self.assertTrue(prima.kwargs["vocale"])
+            self.assertEqual(prima.kwargs["vocale"], t == "audio")
             self.assertIn("non bastano", dopo.args[0])
             if t == "audio":
                 self.assertNotIn(".md", dopo.args[0])

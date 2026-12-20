@@ -770,7 +770,7 @@ def chiedi(messaggio):
                 return _ricerca_locale(messaggio, aggiorna=True)
             # Solo una risposta già prodotta dal modello per una domanda pubblica.
             if (PERSONALE and "Groq" not in testo and dialogo_whatsapp.pubblicabile(messaggio)
-                    and dialogo_whatsapp.richiesta_creativa(comprensione.parole(messaggio))
+                    and not ricerca_pubblica.fattuale(messaggio)
                     and dialogo_whatsapp.pubblicabile(testo)):
                 _PROPOSTA_PUBBLICA.set(testo)
             return testo
@@ -1287,7 +1287,7 @@ def risposta_pannello(messaggio, dati, *, salva_consultazione=False):
             from jarvis_vi import bozze_mac
             profilo=bozze_mac.profilo()
             db=env.get("JARVIS_MARK_III_CRONOLOGIA") or archivio_locale.PERCORSO
-            diretta=ponte_live.turno(env,db,profilo,messaggio,mac=True,vocale=dati.get("dettato") is True,audit=audit)
+            diretta=ponte_live.turno(env,db,profilo,messaggio,mac=True,vocale=dati.get("dettato") is True,audit=audit,direzione_id=dati.get("direzione_id"))
             if diretta is not None:
                 testo,extra=diretta
                 extra={k:v for k,v in extra.items() if not k.startswith("_")}

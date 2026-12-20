@@ -47,7 +47,7 @@ def dati_riservati(dati):
 
 def consentita(testo):
     return (len(testo) <= 500 and not dati_riservati(testo) and not DOMANDA_PRIVATA.search(testo)
-            and not re.search(r"(?:[/\\]|\d{6,}|\S+\.(?:pdf|md|txt|docx|xlsx|pptx|env)\b|[\w-]{30,})", testo, re.I))
+            and not re.search(r"(?:[/\\]|\d{6,}|\S+\.(?:pdf|md|txt|csv|docx|xlsx|pptx|env)\b|[\w-]{30,})", testo, re.I))
 
 
 def domanda_generale(testo):

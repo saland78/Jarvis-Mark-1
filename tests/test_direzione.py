@@ -38,7 +38,7 @@ class Direzione(TestCase):
 
     def test_profilo_reale(self):
         r = self.turno("Chi sono?")
-        for parola in ("ditta individuale","WordPress","SEO","Aurea Pro","KDP","musicale"):
+        for parola in ("ditta individuale","WordPress","WooCommerce","SEO","Aurea Pro","ricerca lead","KDP","musicale"):
             self.assertIn(parola,r)
         self.modello.assert_not_called()
 
