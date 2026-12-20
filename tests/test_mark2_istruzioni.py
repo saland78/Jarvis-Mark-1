@@ -36,6 +36,12 @@ class LetturaIstruzioni(unittest.TestCase):
         self.assertIn("WooCommerce", profilo_esecutivo.ASSI)
         self.assertIn("ricerca lead", profilo_esecutivo.ASSI)
 
+    def test_protocollo_analisi_dati_gestisce_errori_e_dubbi(self):
+        testo = " ".join(istruzioni.leggi(istruzioni.PERCORSO).split())
+        for frase in ("## Analisi dati ed errori", "dato mancante", "blocca solo il KPI",
+                      "massimo tre tentativi", "analisi non completata", "validatore prima e dopo"):
+            self.assertIn(frase, testo)
+
 
 class Canale(unittest.TestCase):
     def test_esiste_solo_la_voce(self):
