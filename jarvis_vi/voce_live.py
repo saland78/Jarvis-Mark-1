@@ -57,8 +57,9 @@ def _prosa(testo, *, per_voce=True):
     testo = _ORA_POSTA.sub(_posta, testo)
     if per_voce:
         testo = _EURO.sub(_euro, testo)
-    testo = re.sub(r"(?m)^[ \t]*[•·][ \t]*","",testo)
-    testo = re.sub(r"[ \t]*[·•|]+[ \t]*",", ",testo)
+    if per_voce:
+        testo = re.sub(r"(?m)^[ \t]*[•·][ \t]*","",testo)
+        testo = re.sub(r"[ \t]*[·•|]+[ \t]*",", ",testo)
     return testo
 
 

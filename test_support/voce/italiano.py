@@ -8,6 +8,7 @@ AVVISO = "Per riservatezza, controlla il testo sullo schermo."
 _NOMI = {
     "andrea", "autom", "alfa", "bianchi", "bottega", "davide", "dennis",
     "milano", "modena", "rosa", "salardi", "sole", "torino", "blu",
+    "jarvis", "account",
 }
 _TERMINI = {
     "agenzia", "appunti", "archivio", "assistente", "bozza", "bozze",
@@ -18,6 +19,8 @@ _TERMINI = {
     "modello", "nome", "nomi", "parola", "parole", "percorso", "posta",
     "preventivo", "preventivi", "pronuncia", "pronunciabile", "prospect",
     "riservatezza", "servizio", "segnalazione", "sigla", "testo", "voce",
+    "euro", "chat", "briefing", "esportazione", "riprenda", "automazioni", "saas",
+    "buongiorno", "buonasera", "pomeriggio", "salve", "ciao",
 }
 _INGLESE = {
     "answer", "are", "brain", "could", "forecast", "has", "hello", "here",
@@ -44,6 +47,7 @@ def _sconosciuta(parola, italiano):
 def parole_sconosciute(testo):
     italiano = _italiano()
     sconosciute = []
+    testo = re.sub(r"(?i)\b(?:l|dell|nell|sull|dall|all|un|uno)['’]", "", testo)
     for parola in re.findall(r"[^\W\d_]+", testo, flags=re.UNICODE):
         if len(parola) < 2:
             continue
@@ -55,4 +59,13 @@ def parole_sconosciute(testo):
 def prepara(testo):
     testo = re.sub(r"https?://[^\s]+", "il collegamento indicato", testo, flags=re.I)
     testo = re.sub(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", "il contatto indicato", testo)
-    return re.sub(r"\bAI\b", "intelligenza artificiale", testo)
+    for sigla, equivalente in {
+        "AI": "intelligenza artificiale",
+        "XML": "linguaggio di markup estensibile",
+        "SDI": "sistema di interscambio",
+        "SEO": "posizionamento sui motori di ricerca",
+        "CRM": "gestione dei clienti",
+        "SaaS": "software come servizio",
+    }.items():
+        testo = re.sub(r"\b" + sigla + r"\b", equivalente, testo)
+    return testo

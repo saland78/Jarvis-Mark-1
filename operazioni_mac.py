@@ -66,7 +66,10 @@ def _analisi():
                 if p.info["memory_info"] and p.info["name"]]
     dati += ["\nProcessi per memoria residente"] + [
         f"{nome} · {rss / 2**20:.0f} MiB" for rss, nome in sorted(processi, reverse=True)[:8]]
-    batteria = psutil.sensors_battery()
+    try:
+        batteria = psutil.sensors_battery()
+    except (OSError, AttributeError):
+        batteria = None
     if batteria:
         dati.append(f"Batteria {batteria.percent:.0f}%")
     rete = psutil.net_io_counters()

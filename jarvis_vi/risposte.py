@@ -91,6 +91,7 @@ def presenta(s,op,*,voce=False,protetto=False):
     if protetto:
         return (inizio+s).rstrip()
     parti=[]
+    righe=[riga for riga in s.split("\n") if riga.strip()]
     for riga in s.split("\n"):
         if re.search(r"https?://|@|[«»]|^\s*(?:[-•]|\d+[.)]) |[/\\]\w+/",riga):
             parti.append(riga)
@@ -101,7 +102,8 @@ def presenta(s,op,*,voce=False,protetto=False):
                 if re.match(r"^(?:Prossimo passo|Azione consigliata|Ti consiglio|Le consiglio|Consiglio di)\b",f):
                     frasi.insert(0,frasi.pop(i))
                     break
-        if op.get("Formato")=="per punti" and not voce and len(frasi)>1 and not _VINCOLI.search(riga):
+        vincolo_testo=any(not m[0].isdigit() for m in _VINCOLI.finditer(riga))
+        if op.get("Formato")=="per punti" and not voce and (len(frasi)>1 or len(righe)>1) and not vincolo_testo:
             parti.append("\n".join("• "+x for x in frasi))
         else:
             parti.append(" ".join(frasi))

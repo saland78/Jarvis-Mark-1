@@ -34,6 +34,9 @@ class CantiereMarkV(unittest.TestCase):
         self.git("add", "--", promo.FILE_REPORT)
         self.git("commit", "-m", "Originale sintetico")
         self.promozione = promo.Promozione(self.repo, self.db)
+        import mark_iv_carta_blu
+        if not Path(mark_iv_carta_blu.SANDBOX).is_file():
+            self.enterContext(patch.object(mark_iv_carta_blu, "_esegui", return_value=Mock(returncode=0)))
 
     def git(self, *args):
         return promo._git(self.repo, *args).decode().strip()

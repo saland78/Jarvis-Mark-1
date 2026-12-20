@@ -29,6 +29,8 @@ def modalita(cfg, risposta_a):
     destinazione = cfg.get("numero")
     if not destinazione or (risposta_a is not None and risposta_a != destinazione):
         return "bloccata"
+    if risposta_a is None:
+        return "manuale"
     opzioni = profili.leggi("risposte-personali")
     if not isinstance(opzioni, dict) or opzioni.get("attive") is not True:
         return "manuale"

@@ -8,7 +8,7 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS vi_passaggio_wa(
     spazio TEXT PRIMARY KEY, tipo TEXT NOT NULL, istante REAL NOT NULL)"""
 DURATA = 15 * 60
 COMANDI = ("Può scrivermi «Analisi di mercato», «Riprendi l’ultima bozza» o «Che tempo fa a Roma?». "
-           "Nella chat personale può chiedermi le mail non lette. Il briefing è sul Mac.")
+           "Nella chat personale può chiedermi le mail non lette. Il comando «Briefing» è sul Mac.")
 SALUTI = {"ciao", "mark", "jarvis", "ciao mark", "ciao jarvis", "buongiorno",
           "buonasera", "salve", "buon giorno", "buona sera"}
 LIMITI = {"mail": "La posta si consulta sul Mac. Qui non ho aperto alcuna email.",

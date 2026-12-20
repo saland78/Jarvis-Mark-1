@@ -58,6 +58,9 @@ Valore contrattuale   500 (sito) + 70 (dominio) = € 570
                 return_value={"stato": "ok", "principale": True, "eventi": []},
             )
         )
+        calendario = self.root / "Jarvis Calendario.app"
+        calendario.mkdir()
+        self.enterContext(patch.object(cal, "APP", calendario))
         self.mail = self.enterContext(
             patch(
                 "resoconto.posta",

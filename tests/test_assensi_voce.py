@@ -18,6 +18,8 @@ class Assensi(unittest.TestCase):
         self.vosk = Mock()
         self.terzo = self.enterContext(patch("subprocess.run"))
         self.enterContext(patch("pathlib.Path.is_file", return_value=True))
+        self.enterContext(patch("assensi_voce.shutil.which", return_value="/usr/local/bin/whisper-cli"))
+        self.enterContext(patch("assensi_voce.os.access", return_value=True))
 
     def prova(self, primo, secondo, terzo=""):
         self.pk.return_value = primo

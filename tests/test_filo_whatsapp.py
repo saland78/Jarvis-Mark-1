@@ -881,7 +881,7 @@ class Filo(TestCase):
         self.assertIn("11:30", self.turno("Anzi facciamo alle undici e mezza"))
         self.assertEqual(len(self.memo()), 1)
 
-    def test_numero_documento_ogg_del_solo_titolare(self):
+    def test_numero_documento_ogg_e_pdf_del_solo_titolare(self):
         def riconosci(mime, mittente, media="9876543"):
             m = {
                 "id": "prova",
@@ -900,7 +900,7 @@ class Filo(TestCase):
         n = self.cfg["numero"]
         self.assertEqual(riconosci("audio/ogg; codecs=opus", n)[0]["audio"], {"id": "9876543"})
         self.assertFalse(riconosci("audio/ogg", "87654321"))
-        self.assertFalse(riconosci("application/pdf", n))
+        self.assertEqual(riconosci("application/pdf", n)[0]["type"], "document")
         self.assertFalse(riconosci("audio/ogg", n, "non numerico"))
 
     def test_memo_personale_frazioni(self):

@@ -51,13 +51,18 @@ class Continuita(TestCase):
         self.assertIn("area geografica", self.t("misurare la domanda"))
 
     def test_posta_non_rimpiazza_mercato(self):
-        self.mercato()
-        self.assertIn("Mac", self.t("Leggimi le mail"))
-        self.t("Ok")
-        self.assertIn("posta", self.t("La prima"))
-        self.assertIn("posta", self.t("Sto aspettando"))
-        self.assertIn("obiettivo", self.t("Riprendiamo l'analisi di mercato"))
-        self.assertIn("ristoranti", self.t("Sto aspettando"))
+        import time
+        from jarvis_vi import bollettino, posta_whatsapp
+        mail = [bollettino.Mail(1, "prova@example.org", "Richiesta sito",
+                                "Vi chiedo un preventivo per un sito.", time.time(), 1)]
+        with patch.object(posta_whatsapp.bollettino, "non_lette", return_value=mail):
+            self.mercato()
+            self.assertIn("mail", self.t("Leggimi le mail"))
+            self.t("Ok")
+            self.assertIn("mail", self.t("La prima").lower())
+            self.assertIn("posta", self.t("Sto aspettando"))
+            self.assertIn("obiettivo", self.t("Riprendiamo l'analisi di mercato"))
+            self.assertIn("ristoranti", self.t("Sto aspettando"))
 
     def test_reset_con_domanda_aperta(self):
         for frase in ("Nuova conversazione", "Ripartiamo da zero"):
